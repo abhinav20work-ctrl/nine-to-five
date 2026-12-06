@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nine to Five</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Game view"></canvas>
+
+  <div id="loading" role="status">
+    <div class="paw" aria-hidden="true"></div>
+    <p>Waking the cat…</p>
+  </div>
+
+  <!-- start card -->
+  <div id="start" hidden>
+    <div class="card">
+      <h1>Nine to Five</h1>
+      <p class="sub">He goes to work. You have the flat until six.</p>
+      <label class="field">Your cat's name <input id="cat-name" maxlength="16" autocomplete="off" spellcheck="false"></label>
+      <div class="field"><span>Coat</span><div id="coats" class="coats" role="group" aria-label="Coat"></div></div>
+      <details class="controls">
+        <summary>Controls</summary>
+        <ul class="keys">
+          <li><kbd>W A S D</kbd> trot · <kbd>Shift</kbd> zoomies · <kbd>Ctrl</kbd>/<kbd>C</kbd> creep</li>
+          <li>Hold <kbd>Space</kbd> to wiggle, release to jump (from hiding: pounce)</li>
+          <li>Walk into curtains or sisal to climb</li>
+          <li><kbd>E</kbd> / click swat · <kbd>F</kbd> do the thing (knead, eat, scratch, carry…)</li>
+          <li><kbd>Q</kbd> meow / chirp · <kbd>R</kbd> hold to sniff · <kbd>G</kbd> groom · <kbd>B</kbd> slow blink</li>
+          <li><kbd>Z</kbd> loaf, stay still to nap · <kbd>T</kbd> hold to fast-forward</li>
+          <li><kbd>J</kbd> journal · <kbd>N</kbd> sticky note · <kbd>H</kbd> on-screen controls · <kbd>P</kbd>/<kbd>Esc</kbd> pause · <kbd>F3</kbd> stats</li>
+        </ul>
+        <p class="pad">Gamepad: left stick move, right stick look, A jump, X swat, Y meow, LB interact, RB zoomies.</p>
+      </details>
+      <div class="buttons">
+        <button id="continue" class="btn" type="button" hidden>Continue</button>
+        <button id="play" class="btn" type="button">Start the day</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- in-game HUD -->
+  <div id="hud" hidden>
+    <div class="clock" aria-label="Time">
+      <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+        <circle cx="30" cy="30" r="27" fill="#fff4e2" stroke="#45221c" stroke-width="3"/>
+        <g stroke="#45221c" stroke-width="2" stroke-linecap="round">
+          <line x1="30" y1="6" x2="30" y2="10"/><line x1="54" y1="30" x2="50" y2="30"/><line x1="30" y1="54" x2="30" y2="50"/><line x1="6" y1="30" x2="10" y2="30"/>
+        </g>
+        <line id="clock-h" x1="30" y1="30" x2="30" y2="16" stroke="#45221c" stroke-width="4" stroke-linecap="round"/>
+        <line id="clock-m" x1="30" y1="30" x2="30" y2="9" stroke="#ff6c5c" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="30" cy="30" r="3" fill="#45221c"/>
+      </svg>
+      <div><b id="clock-time">09:00</b><small id="day-label">Day 1</small></div>
+    </div>
+    <div id="status" class="status" aria-live="polite"></div>
+    <aside id="note" class="note" aria-label="Today's whims">
+      <h3>Today I want to…</h3>
+      <ul id="note-list"></ul>
+    </aside>
+    <div id="prompt" class="prompt" aria-live="polite"></div>
+    <div id="naptag" class="naptag"></div>
+    <div id="rhythm" class="rhythm" aria-live="polite"><div class="track"><i class="dot"></i><i class="mark"></i></div><span id="rhythm-info"></span></div>
+    <div id="banner" class="banner" role="status"></div>
+    <div id="subs" class="subs" role="status"></div>
+    <div id="toasts" class="toasts"></div>
+    <aside id="ctrl" class="ctrl" aria-label="Controls">
+      <button id="ctrl-toggle" class="ctrl-toggle" type="button" aria-expanded="true">Controls <kbd>H</kbd></button>
+      <ul id="ctrl-list">
+        <li><kbd>WASD</kbd> move</li>
+        <li><kbd>Shift</kbd> zoomies</li>
+        <li><kbd>Ctrl</kbd>/<kbd>C</kbd> creep</li>
+        <li><kbd>Space</kbd> hold, release: jump</li>
+        <li><kbd>E</kbd>/click swat</li>
+        <li><kbd>F</kbd> do the thing</li>
+        <li><kbd>Q</kbd> meow · <kbd>B</kbd> blink</li>
+        <li><kbd>R</kbd> sniff · <kbd>G</kbd> groom</li>
+        <li><kbd>Z</kbd> loaf / nap</li>
+        <li><kbd>T</kbd> hold: fast-forward</li>
+        <li><kbd>J</kbd> journal · <kbd>P</kbd> pause</li>
+      </ul>
+    </aside>
+  </div>
+
+  <div id="dream" class="dream" aria-hidden="true"><span>🐟</span><span>🐦</span><span>🧶</span><span>🐟</span></div>
+
+  <!-- journal -->
+  <div id="journal" class="overlay" hidden>
+    <div class="book">
+      <header><h2>Cat Journal</h2><span id="journal-count"></span><button id="journal-close" class="btn small" type="button">Close (J)</button></header>
+      <div id="journal-grid" class="grid"></div>
+    </div>
+  </div>
+
+  <!-- end-of-day page -->
+  <div id="daypage" class="overlay" hidden></div>
+
+  <!-- pause and settings -->
+  <div id="pause" class="overlay" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <div class="settings">
+        <label>Music <input id="set-music" type="range" min="0" max="1" step="0.05"></label>
+        <label>Sounds <input id="set-sfx" type="range" min="0" max="1" step="0.05"></label>
+        <label>Look sensitivity <input id="set-sens" type="range" min="0.3" max="2.5" step="0.1"></label>
+        <label class="check"><input id="set-invert" type="checkbox"> Invert look up/down</label>
+        <label class="check"><input id="set-sprint" type="checkbox"> Zoomies toggles (instead of hold)</label>
+        <label class="check"><input id="set-creep" type="checkbox"> Creep toggles (instead of hold)</label>
+        <label class="check"><input id="set-flash" type="checkbox"> Reduce flashes (photos, lightning)</label>
+        <label class="check"><input id="set-controls" type="checkbox"> Show controls on screen (H)</label>
+        <label>Graphics
+          <select id="set-quality">
+            <option value="auto">Auto (adapts to your device)</option>
+            <option value="high">High</option>
+            <option value="low">Low (fastest)</option>
+          </select>
+        </label>
+      </div>
+      <button id="resume" class="btn" type="button">Back to being a cat</button>
+    </div>
+  </div>
+
+  <div id="stats" hidden></div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
